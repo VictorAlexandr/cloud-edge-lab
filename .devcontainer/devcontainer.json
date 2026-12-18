@@ -1,0 +1,17 @@
+{
+  "name": "cloud-edge-lab",
+  "image": "mcr.microsoft.com/devcontainers/typescript-node:22",
+  "features": {
+    "ghcr.io/devcontainers/features/terraform:1": {},
+    "ghcr.io/devcontainers/features/aws-cli:1": {},
+    "ghcr.io/devcontainers/features/python:1": { "version": "3.12" },
+    "ghcr.io/devcontainers/features/github-cli:1": {}
+  },
+  "postCreateCommand": "npm install -g wrangler",
+  "forwardPorts": [8787],
+  "customizations": {
+    "vscode": {
+      "extensions": ["hashicorp.terraform", "dbaeumer.vscode-eslint", "ms-python.python", "bierner.markdown-mermaid"]
+    }
+  }
+}

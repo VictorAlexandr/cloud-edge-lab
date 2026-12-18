@@ -1,0 +1,28 @@
+# segredos: nunca no repo
+.env
+.env.*
+!.env.example
+.dev.vars
+*.pem
+*.key
+
+# node / wrangler
+node_modules/
+.wrangler/
+dist/
+
+# terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+crash.log
+
+# python
+__pycache__/
+.venv/
+.ipynb_checkpoints/
+
+# sistema
+.DS_Store
