@@ -7,7 +7,7 @@
     "ghcr.io/devcontainers/features/python:1": { "version": "3.12" },
     "ghcr.io/devcontainers/features/github-cli:1": {}
   },
-  "postCreateCommand": "npm install -g wrangler",
+  "postCreateCommand": "npm install -g wrangler @anthropic-ai/claude-code",
   "forwardPorts": [8787],
   "customizations": {
     "vscode": {
