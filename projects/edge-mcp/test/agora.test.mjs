@@ -26,10 +26,12 @@ test("quem não é o dono entra no GitHub, mas não recebe acesso", async () => 
   assert.equal(retorno.get("code"), null);
 });
 
-test("com login, lista só a ferramenta agora, marcada como leitura", async () => {
+test("com login, lista as duas ferramentas, só de leitura, com o esquema", async () => {
   const { tools } = await resultado("tools/list", {}, await obterToken());
-  assert.deepEqual(tools.map((t) => t.name), ["agora"]);
-  assert.equal(tools[0].annotations.readOnlyHint, true);
+  assert.deepEqual(tools.map((t) => t.name), ["agora", "resumo"]);
+  assert.ok(tools.every((t) => t.annotations.readOnlyHint));
+  assert.deepEqual(tools[1].inputSchema.properties.idioma.enum, ["pt", "en", "es"]);
+  assert.deepEqual(tools[1].inputSchema.required, ["titulo"]);
 });
 
 test("agora devolve a hora certa e o colo", async () => {

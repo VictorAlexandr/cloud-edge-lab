@@ -18,14 +18,29 @@ const github = createServer(async (req, res) => {
   res.end(JSON.stringify(resposta));
 });
 
+// Wikipédia de mentira: anota cada visita, para provar o que não chegou até ela.
+export const visitas = [];
+const wikipedia = createServer((req, res) => {
+  const titulo = decodeURIComponent(req.url.split("/").at(-1));
+  visitas.push(req.url);
+  res.statusCode = { Inexistente: 404, Quebrado: 500 }[titulo] ?? 200;
+  res.setHeader("content-type", "application/json");
+  res.end(JSON.stringify({ title: titulo, extract: "Texto.", content_urls: { desktop: { page: "https://exemplo.org" } } }));
+});
+
 let servidor;
 
+async function endereco(falso) {
+  await new Promise((pronto) => falso.listen(0, "127.0.0.1", pronto));
+  return `http://127.0.0.1:${falso.address().port}`;
+}
+
 export async function ligar() {
-  await new Promise((pronto) => github.listen(0, "127.0.0.1", pronto));
-  const GITHUB = `http://127.0.0.1:${github.address().port}`;
+  const GITHUB = await endereco(github);
+  const WIKIPEDIA = await endereco(wikipedia);
   servidor = createTestHarness({
     workers: [
-      { configPath: "wrangler.jsonc", vars: { AUTH_SERVER_URL: AUTH, MCP_SERVER_URL: MCP } },
+      { configPath: "wrangler.jsonc", vars: { AUTH_SERVER_URL: AUTH, MCP_SERVER_URL: MCP, WIKIPEDIA_URL: `${WIKIPEDIA}/{idioma}` } },
       {
         configPath: "auth/wrangler.jsonc",
         vars: {
@@ -40,9 +55,10 @@ export async function ligar() {
     ],
   });
   await servidor.listen();
+  await mcp().applyD1Migrations("LOG");
 
   const { OAUTH_KV } = await auth().getEnv();
-  for (const clientId of ["claude", "outro"]) {
+  for (const clientId of ["claude", "outro", "leitor", "auditado"]) {
     const cliente = { clientId, redirectUris: [RETORNO], clientName: clientId, tokenEndpointAuthMethod: "none" };
     await OAUTH_KV.put(`client:${clientId}`, JSON.stringify(cliente));
   }
@@ -51,8 +67,10 @@ export async function ligar() {
 export async function desligar() {
   await servidor.close();
   github.close();
+  wikipedia.close();
 }
 
+const mcp = () => servidor.getWorker("edge-mcp");
 const auth = () => servidor.getWorker("edge-auth");
 const cookies = (resposta) => resposta.headers.getSetCookie().map((c) => c.split(";")[0]).join("; ");
 
@@ -105,7 +123,7 @@ export async function obterToken(opcoes) {
 }
 
 export function chamarMcp(method, params = {}, token) {
-  return servidor.getWorker("edge-mcp").fetch(MCP, {
+  return mcp().fetch(MCP, {
     method: "POST",
     headers: {
       "content-type": "application/json",
@@ -114,4 +132,17 @@ export function chamarMcp(method, params = {}, token) {
     },
     body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
   });
+}
+
+// O log é gravado depois da resposta, então espera as linhas aparecerem.
+export async function lerLog(clientId, quantas) {
+  const { LOG } = await mcp().getEnv();
+  for (let i = 0; i < 40; i++) {
+    const { results } = await LOG.prepare("SELECT * FROM chamadas WHERE agente = ? ORDER BY id")
+      .bind(`pessoa:${clientId}`)
+      .all();
+    if (results.length >= quantas) return results;
+    await new Promise((pronto) => setTimeout(pronto, 50));
+  }
+  throw new Error(`O log não chegou a ${quantas} linhas`);
 }
