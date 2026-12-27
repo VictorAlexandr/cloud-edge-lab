@@ -9,5 +9,10 @@
   },
   "exports": {
     "LimitePorAgente": { "type": "durable-object", "storage": "sqlite" }
+  },
+  "services": [{ "binding": "AUTH_SERVER", "service": "edge-auth" }],
+  "vars": {
+    "AUTH_SERVER_URL": "https://edge-auth.victoralexandr.workers.dev",
+    "MCP_SERVER_URL": "https://edge-mcp.victoralexandr.workers.dev/mcp"
   }
 }

@@ -1,53 +1,51 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
-import { unstable_startWorker } from "wrangler";
+import { chamarMcp, desligar, entrar, ligar, obterToken } from "./ambiente.mjs";
 
-let worker;
+before(ligar);
+after(desligar);
 
-before(async () => {
-  worker = await unstable_startWorker({
-    config: "wrangler.jsonc",
-    dev: { server: { port: 0 }, inspector: false, logLevel: "error", persist: false },
-  });
-});
-
-after(() => worker.dispose());
-
-async function chamar(method, params = {}, agente = "teste") {
-  const resposta = await worker.fetch("http://localhost/mcp", {
-    method: "POST",
-    headers: {
-      "content-type": "application/json",
-      accept: "application/json, text/event-stream",
-      "x-agente": agente,
-    },
-    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
-  });
-  const linha = (await resposta.text()).split("\n").find((l) => l.startsWith("data: "));
-  return JSON.parse(linha.slice(6)).result;
+async function resultado(method, params, token) {
+  const texto = await (await chamarMcp(method, params, token)).text();
+  return JSON.parse(texto.split("\n").find((l) => l.startsWith("data: ")).slice(6)).result;
 }
 
-test("lista só a ferramenta agora, marcada como leitura", async () => {
-  const { tools } = await chamar("tools/list");
+const agora = (token) => resultado("tools/call", { name: "agora", arguments: {} }, token);
+
+test("sem token ou com token falso, responde 401 e aponta o login", async () => {
+  for (const token of [undefined, "inventado"]) {
+    const resposta = await chamarMcp("tools/list", {}, token);
+    assert.equal(resposta.status, 401);
+    assert.match(resposta.headers.get("www-authenticate"), /resource_metadata=/);
+  }
+});
+
+test("quem não é o dono entra no GitHub, mas não recebe acesso", async () => {
+  const { retorno } = await entrar({ pessoa: 2 });
+  assert.equal(retorno.get("error"), "access_denied");
+  assert.equal(retorno.get("code"), null);
+});
+
+test("com login, lista só a ferramenta agora, marcada como leitura", async () => {
+  const { tools } = await resultado("tools/list", {}, await obterToken());
   assert.deepEqual(tools.map((t) => t.name), ["agora"]);
   assert.equal(tools[0].annotations.readOnlyHint, true);
 });
 
 test("agora devolve a hora certa e o colo", async () => {
-  const { content } = await chamar("tools/call", { name: "agora", arguments: {} });
+  const { content } = await agora(await obterToken({ clientId: "outro" }));
   const dado = JSON.parse(content[0].text);
   assert.ok(Math.abs(Date.now() - Date.parse(dado.agora)) < 5000);
   assert.match(dado.colo, /^[A-Z]{3}$/);
 });
 
-test("barra a 11ª chamada do agente e deixa os outros passarem", async () => {
-  const usar = (agente) => chamar("tools/call", { name: "agora", arguments: {} }, agente);
-
-  const respostas = await Promise.all(Array.from({ length: 12 }, () => usar("apressado")));
+test("barra a 11ª chamada do agente, mesmo com login novo, e deixa o outro passar", async () => {
+  const token = await obterToken();
+  const respostas = await Promise.all(Array.from({ length: 12 }, () => agora(token)));
   const barradas = respostas.filter((r) => r.isError);
   assert.equal(barradas.length, 2);
   assert.match(barradas[0].content[0].text, /Limite de 10 chamadas por minuto/);
 
-  const outro = await usar("tranquilo");
-  assert.ok(!outro.isError);
+  assert.ok((await agora(await obterToken())).isError);
+  assert.ok(!(await agora(await obterToken({ clientId: "outro" }))).isError);
 });
