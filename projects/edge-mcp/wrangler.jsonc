@@ -3,5 +3,16 @@
   "name": "edge-mcp",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-01",
-  "compatibility_flags": ["nodejs_compat"]
+  "compatibility_flags": ["nodejs_compat"],
+  "durable_objects": {
+    "bindings": [{ "name": "LIMITE", "class_name": "LimitePorAgente" }]
+  },
+  "exports": {
+    "LimitePorAgente": { "type": "durable-object", "storage": "sqlite" }
+  },
+  "services": [{ "binding": "AUTH_SERVER", "service": "edge-auth" }],
+  "vars": {
+    "AUTH_SERVER_URL": "https://edge-auth.victoralexandr.workers.dev",
+    "MCP_SERVER_URL": "https://edge-mcp.victoralexandr.workers.dev/mcp"
+  }
 }

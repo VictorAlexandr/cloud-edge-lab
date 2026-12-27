@@ -1,0 +1,29 @@
+{
+	"$schema": "../node_modules/wrangler/config-schema.json",
+	"name": "edge-auth",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-12-01",
+	"compatibility_flags": [
+		"nodejs_compat",
+		"global_fetch_strictly_public"
+	],
+	"kv_namespaces": [
+		{
+			"binding": "OAUTH_KV",
+			"id": "5114612475fe4502a68b43f4eeb4cdbd"
+		}
+	],
+	"secrets": {
+		"required": [
+			"GITHUB_CLIENT_ID",
+			"GITHUB_CLIENT_SECRET"
+		]
+	},
+	"vars": {
+		"ISSUER": "https://edge-auth.victoralexandr.workers.dev",
+		"MCP_SERVER_URL": "https://edge-mcp.victoralexandr.workers.dev/mcp",
+		"GITHUB_ID_PERMITIDO": "128709164",
+		"GITHUB_URL": "https://github.com",
+		"GITHUB_API_URL": "https://api.github.com"
+	}
+}
