@@ -9,6 +9,7 @@
 # node / wrangler
 node_modules/
 .wrangler/
+worker-configuration.d.ts
 dist/
 
 # terraform

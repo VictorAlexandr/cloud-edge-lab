@@ -15,7 +15,7 @@ flowchart LR
 
 | # | Project | At the edge | In the region | Status |
 |---|---------|-------------|---------------|--------|
-| 01 | [edge-mcp](projects/edge-mcp) | login, limits, guardrails and logs for AI agent tool calls | database and model | planned |
+| 01 | [edge-mcp](projects/edge-mcp) | login, limits, guardrails and logs for AI agent tool calls | database and model | in progress |
 | 02 | [data-contracts](projects/data-contracts) | contract check, PII masking and origin stamp for every event | queue, lake (S3 + Iceberg) and rejects | planned |
 | 03 | [placement-radar](projects/placement-radar) | latency probes from many edge locations | cost, carbon and the placement call | planned |
 | 04 | [live-sky](projects/live-sky) | groups nearby aircraft and sends a summary | history and map | planned |
