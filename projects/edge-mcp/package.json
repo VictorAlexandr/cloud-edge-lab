@@ -1,0 +1,20 @@
+{
+  "name": "edge-mcp",
+  "version": "1.0.0",
+  "description": "An MCP (Model Context Protocol) tool server for AI agents that runs at the edge.",
+  "scripts": {
+    "test": "node --test"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "typescript": "^7.1.2",
+    "wrangler": "^4.177.0"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.6.0",
+    "agents": "^0.38.1",
+    "zod": "^4.6.7"
+  }
+}

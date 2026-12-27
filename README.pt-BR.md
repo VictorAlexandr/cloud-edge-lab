@@ -15,7 +15,7 @@ flowchart LR
 
 | # | Projeto | Na borda | Na região | Status |
 |---|---------|----------|-----------|--------|
-| 01 | [edge-mcp](projects/edge-mcp) | login, limite, guardrail e log das chamadas de ferramenta dos agentes | banco e modelo | planejado |
+| 01 | [edge-mcp](projects/edge-mcp) | login, limite, guardrail e log das chamadas de ferramenta dos agentes | banco e modelo | em andamento |
 | 02 | [data-contracts](projects/data-contracts) | contrato, máscara de dado pessoal e carimbo de origem em cada evento | fila, lake (S3 + Iceberg) e rejeitados | planejado |
 | 03 | [placement-radar](projects/placement-radar) | sondas de latência em vários pontos da borda | custo, carbono e a escolha de onde rodar | planejado |
 | 04 | [live-sky](projects/live-sky) | agrega os aviões por perto e manda um resumo | histórico e mapa | planejado |
