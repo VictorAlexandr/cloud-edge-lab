@@ -6,33 +6,30 @@ import {
 import { McpServer } from "@modelcontextprotocol/server";
 import { createMcpHandler } from "agents/mcp/server";
 import { env } from "cloudflare:workers";
-import { LIMITE } from "./limite";
+import { z } from "zod";
+import { registrar, type Contexto } from "./portoes";
+import { buscarResumo, entradaResumo } from "./wikipedia";
 
 export { LimitePorAgente } from "./limite";
 
 type Identidade = { usuario: string };
 
-function criarServidor(colo: string, agente: string, env: Env) {
-  const server = new McpServer({ name: "edge-mcp", version: "0.1.0" });
+function criarServidor(contexto: Contexto) {
+  const server = new McpServer({ name: "edge-mcp", version: "0.2.0" });
 
-  server.registerTool(
-    "agora",
-    {
-      description: "Devolve a hora atual (UTC) e o datacenter da borda que atendeu a chamada.",
-      annotations: { readOnlyHint: true },
-    },
-    async () => {
-      const { permitida, esperar } = await env.LIMITE.getByName(agente).consumir();
-      if (!permitida) {
-        const aviso = `Limite de ${LIMITE} chamadas por minuto atingido. Tente de novo em ${esperar} s.`;
-        return { isError: true, content: [{ type: "text", text: aviso }] };
-      }
+  registrar(server, contexto, {
+    nome: "agora",
+    descricao: "Devolve a hora atual (UTC) e o datacenter da borda que atendeu a chamada.",
+    entrada: z.strictObject({}),
+    executar: async () => ({ agora: new Date().toISOString(), colo: contexto.colo }),
+  });
 
-      return {
-        content: [{ type: "text", text: JSON.stringify({ agora: new Date().toISOString(), colo }) }],
-      };
-    },
-  );
+  registrar(server, contexto, {
+    nome: "resumo",
+    descricao: "Busca o resumo de um artigo da Wikipédia pelo título. Devolve o texto e o link da fonte.",
+    entrada: entradaResumo,
+    executar: (entrada) => buscarResumo(contexto.env, entrada),
+  });
 
   return server;
 }
@@ -50,7 +47,7 @@ export default new OAuthResourceServer<Env, Identidade>({
 
       const colo = String(request.cf?.colo ?? "desconhecido");
       const agente = `${ctx.props.usuario}:${ctx.auth.clientId}`;
-      return createMcpHandler(() => criarServidor(colo, agente, env))(request, env, ctx);
+      return createMcpHandler(() => criarServidor({ agente, colo, env }))(request, env, ctx);
     },
   },
 });
