@@ -1,6 +1,12 @@
 {
 	"$schema": "../node_modules/wrangler/config-schema.json",
 	"name": "edge-mcp-bench",
-	"main": "checar.ts",
-	"compatibility_date": "2026-12-01"
+	"main": "borda.ts",
+	"compatibility_date": "2026-12-01",
+	"durable_objects": {
+		"bindings": [{ "name": "LIMITE", "class_name": "LimitePorAgente" }]
+	},
+	"exports": {
+		"LimitePorAgente": { "type": "durable-object", "storage": "sqlite" }
+	}
 }
