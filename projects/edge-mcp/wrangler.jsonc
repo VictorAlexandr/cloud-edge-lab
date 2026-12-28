@@ -1,20 +1,41 @@
 {
-  "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "edge-mcp",
-  "main": "src/index.ts",
-  "compatibility_date": "2026-12-01",
-  "compatibility_flags": ["nodejs_compat"],
-  "durable_objects": {
-    "bindings": [{ "name": "LIMITE", "class_name": "LimitePorAgente" }]
-  },
-  "exports": {
-    "LimitePorAgente": { "type": "durable-object", "storage": "sqlite" }
-  },
-  "d1_databases": [{ "binding": "LOG", "database_name": "edge-mcp-log" }],
-  "services": [{ "binding": "AUTH_SERVER", "service": "edge-auth" }],
-  "vars": {
-    "AUTH_SERVER_URL": "https://edge-auth.victoralexandr.workers.dev",
-    "MCP_SERVER_URL": "https://edge-mcp.victoralexandr.workers.dev/mcp",
-    "WIKIPEDIA_URL": "https://{idioma}.wikipedia.org"
-  }
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "edge-mcp",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-12-01",
+	"compatibility_flags": [
+		"nodejs_compat"
+	],
+	"durable_objects": {
+		"bindings": [
+			{
+				"name": "LIMITE",
+				"class_name": "LimitePorAgente"
+			}
+		]
+	},
+	"exports": {
+		"LimitePorAgente": {
+			"type": "durable-object",
+			"storage": "sqlite"
+		}
+	},
+	"d1_databases": [
+		{
+			"binding": "LOG",
+			"database_name": "edge-mcp-log",
+			"database_id": "522a9e03-04ba-4f26-9a93-a58152f93675"
+		}
+	],
+	"services": [
+		{
+			"binding": "AUTH_SERVER",
+			"service": "edge-auth"
+		}
+	],
+	"vars": {
+		"AUTH_SERVER_URL": "https://edge-auth.victoralexandr.workers.dev",
+		"MCP_SERVER_URL": "https://edge-mcp.victoralexandr.workers.dev/mcp",
+		"WIKIPEDIA_URL": "https://{idioma}.wikipedia.org"
+	}
 }
